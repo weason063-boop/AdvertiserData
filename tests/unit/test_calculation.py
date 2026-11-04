@@ -199,6 +199,17 @@ class TestMultiMediaKeywordMatching:
         assert rate == 0.01
         assert fixed == 0.0
 
+    def test_chinese_comma_does_not_break_explicit_zero_flow_fee(self):
+        clause = (
+            "FB、TikTok流水，服务费0\n"
+            "GG+Bing代投合计：\n"
+            "0＜X≤25000，2000\n"
+            "25000＜X，8%。\n"
+            "TTD 8%。"
+        )
+        rate, fixed = parse_fee_clause(clause, "TikTok", "流水", 10000, client_name="flowerknows")
+        assert (rate, fixed) == (0.0, 0.0)
+
     def test_long_clause_does_not_apply_scoped_tier_to_unlisted_media(self):
         clause = (
             "1-6月 GG/FB 单渠道 0<X≤3w，10%；X>3w，8%。\n"
@@ -332,6 +343,27 @@ class TestTimeAwareClauses:
 
         rate, fixed = parse_fee_clause(clause, "Google", "\u4ee3\u6295", 10000, calculation_date="2026\u5e748\u6708")
         assert rate == 0.025
+        assert fixed == 0.0
+
+    def test_dated_fixed_fee_applies_only_inside_month_range(self):
+        clause = "FB 1000（仅26.10-27.3）+4%"
+
+        rate, fixed = parse_fee_clause(
+            clause, "Facebook", "代投", 10000, calculation_date="2026年10月"
+        )
+        assert rate == 0.04
+        assert fixed == 1000.0
+
+        rate, fixed = parse_fee_clause(
+            clause, "Facebook", "代投", 10000, calculation_date="2027年3月"
+        )
+        assert rate == 0.04
+        assert fixed == 1000.0
+
+        rate, fixed = parse_fee_clause(
+            clause, "Facebook", "代投", 10000, calculation_date="2027年4月"
+        )
+        assert rate == 0.04
         assert fixed == 0.0
 
     def test_single_month_node_uses_base_clause_before_effective_month(self):

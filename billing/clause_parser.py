@@ -478,7 +478,9 @@ def parse_fee_clause(
             return tier_result
 
     # 按行拆分
-    lines = re.split(r'[;,\n；。，]', clause)
+    # Chinese commas often join a media/service scope to its fee value
+    # (e.g. "TikTok流水，服务费0"); keep those phrases intact.
+    lines = re.split(r'[;,\n；。]', clause)
     lines = [l.strip() for l in lines if l.strip()]
     if len(lines) == 1:
         lines = [clause]
@@ -616,6 +618,39 @@ def parse_fee_clause(
                 segment = _extract_media_segment(line, keywords)
                 if segment:
                     match_text = segment
+
+        # A dated parenthetical can limit the fixed component while leaving
+        # the percentage applicable (e.g. "FB 1000（仅26.10-27.3）+4%").
+        media_pattern = '|'.join(re.escape(keyword) for keyword in keywords)
+        dated_fixed = re.search(
+            rf'(?:^|[^A-Za-z])(?:{media_pattern})\s*'
+            r'(\d+(?:\.\d+)?)\s*[（(]\s*仅\s*'
+            r'(\d{2,4})[./-](\d{1,2})\s*[-~至到]\s*'
+            r'(\d{2,4})?[./-](\d{1,2})\s*[）)]\s*'
+            r'[+＋]\s*(\d+(?:\.\d+)?)\s*%',
+            match_text,
+            re.IGNORECASE,
+        )
+        if dated_fixed and service_type != '流水':
+            start_year = int(dated_fixed.group(2))
+            if start_year < 100:
+                start_year += 2000
+            end_year = int(dated_fixed.group(4)) if dated_fixed.group(4) else start_year
+            if end_year < 100:
+                end_year += 2000
+            start_month = int(dated_fixed.group(3))
+            end_month = int(dated_fixed.group(5))
+            active_fixed = 0.0
+            date_match = re.search(r'(20\d{2})\s*(?:年|-|/|\.)\s*(\d{1,2})', str(calculation_date or ''))
+            if not date_match:
+                date_match = re.search(r'(20\d{2})(\d{2})', str(calculation_date or ''))
+            if date_match:
+                target_month = int(date_match.group(1)) * 12 + int(date_match.group(2))
+                start_index = start_year * 12 + start_month
+                end_index = end_year * 12 + end_month
+                if start_index <= target_month <= end_index:
+                    active_fixed = float(dated_fixed.group(1))
+            return (float(dated_fixed.group(6)) / 100, active_fixed)
 
         # P1: 固定+阶梯
         fixed_plus_tier = re.search(r'固定\s*(\d+)\s*\+', match_text)
