@@ -17,7 +17,37 @@
             "condition_keyword": "无代投服务费",
             "condition_service_type": "代投"
         },
-        "美的": [
+        "美的2025广告": [
+            {
+                "action": "media_rate",
+                "description": "Google、Facebook、YouTube、TikTok、Yandex、TTD 代投按 5% 计算",
+                "media": ["Google", "Facebook", "YouTube", "TikTok", "Yandex", "TTD"],
+                "service_type": "代投",
+                "rate": 0.05
+            },
+            {
+                "action": "media_rate",
+                "description": "Bing、MIQ、Taboola、Pinterest、Linkedin 代投按 8% 计算",
+                "media": ["Bing", "MIQ", "Taboola", "Pinterest", "Linkedin"],
+                "service_type": "代投",
+                "rate": 0.08
+            },
+            {
+                "action": "media_rate",
+                "description": "X、Reddit 代投按 6% 计算",
+                "media": ["X", "Reddit"],
+                "service_type": "代投",
+                "rate": 0.06
+            },
+            {
+                "action": "media_rate",
+                "description": "Yahoo、Naver 代投按 4% 计算",
+                "media": ["Yahoo", "Naver"],
+                "service_type": "代投",
+                "rate": 0.04
+            }
+        ],
+        "美的微烤2025": [
             {
                 "action": "media_rate",
                 "description": "Google、Facebook、YouTube、TikTok、Yandex、TTD 代投按 5% 计算",

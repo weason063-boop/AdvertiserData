@@ -32,6 +32,7 @@ MEDIA_KEYWORDS = {
     'Taboola': ['Taboola'],
     'Yahoo': ['Yahoo', 'yahoo'],
     'TTD': ['TTD'],
+    'TTD-Walmart': ['TTD', 'TTD-Walmart'],
     'Pinterest': ['Pinterest'],
     'Linkedin': ['Linkedin', 'LinkedIn'],
     'Reddit': ['Reddit'],
